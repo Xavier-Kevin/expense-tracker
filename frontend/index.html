@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header with user info -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>Expense Tracker</h1>
+            </div>
+            <div class="user-section">
+                <span class="user-greeting">Welcome, <strong id="userName">User</strong> !</span>
+                <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+                <button class="btn-logout" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </header>
+    <div class="main-content">
+        <div class="container">
+        <div class="alert" id="budgetAlert">
+            <span class="alert-icon">⚠️</span>
+            <span>Warning: You have exceeded your monthly budget limit!</span>
+        </div>
+        <div class="alert alert-warning" id="budgetWarning">
+            <span class="alert-icon">⚡</span>
+            <span>Warning: Only ₹0 left (10% of budget remaining)!</span>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header-with-button">
+                    <h2>Add New Expense</h2>
+                    <button class="btn-ai-helper" id="aiHelperBtn" title="Get AI help to fill the form">
+                        ✨
+                    </button>
+                </div>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label for="amount">Amount (₹) *</label>
+                        <div class="number-input-wrapper">
+                            <input 
+                                type="number" 
+                                id="amount" 
+                                step="0.01" 
+                                min="0.01" 
+                                max="1000000"
+                                required 
+                                placeholder="Enter amount">
+                            <div class="number-controls">
+                                <button type="button" class="number-btn" onclick="incrementAmount()">▲</button>
+                                <button type="button" class="number-btn" onclick="decrementAmount()">▼</button>
+                            </div>
+                        </div>
+                        <span class="error-message" id="amountError">Please enter a valid amount greater than 0</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" required>
+                            <option value="">Select a category</option>
+                            <option value="Food">Food & Dining</option>
+                            <option value="Travel">Travel & Transport</option>
+                            <option value="Rent">Rent & Housing</option>
+                            <option value="Bills">Bills & Utilities</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Education">Education</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <span class="error-message" id="categoryError">Please select a category</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Date *</label>
+                        <div class="date-dropdowns">
+                            <select id="dateDay" required>
+                                <option value="">Day</option>
+                            </select>
+                            <select id="dateMonth" required>
+                                <option value="">Month</option>
+                            </select>
+                            <select id="dateYear" required>
+                                <option value="">Year</option>
+                            </select>
+                        </div>
+                        <span class="error-message" id="dateError">Please select a valid date</span>
+                    </div>      
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea 
+                            id="description" 
+                            placeholder="Enter expense details (optional)"
+                            maxlength="200"></textarea>
+                        <span class="error-message" id="descriptionError">Description must be at least 3 characters and cannot start with a number</span>
+                        <span style="color: #888; font-size: 12px; margin-top: 5px; display: block;" id="charCount">0/200 characters</span>
+                    </div>
+
+                    <button type="submit" class="btn">Add Expense</button>
+                    <button type="button" class="btn btn-danger" id="resetBtn">Reset All Data</button>
+                    <div class="success-message" id="successMessage">
+                        ✅ Expense added successfully!
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Spending Analysis</h2>
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>Total Spent</h3>
+                        <p id="totalSpent">₹0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Budget Left</h3>
+                        <p id="budgetLeft">₹20,000</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Overview Section -->
+        <div class="stats-overview">
+            <div class="stat-box">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h4>Total Spent</h4>
+                    <p id="statTotalSpent">₹0.00</p>
+                    <span class="stat-trend positive">↑ 12% from last month</span>
+                </div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-info">
+                    <h4>Budget Left</h4>
+                    <p id="statBudgetLeft">₹20,000</p>
+                    <span class="stat-trend neutral">50% remaining</span>
+                </div>
+                <button class="btn-edit-budget" id="editBudgetBtn" title="Update Budget">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h4>Transactions</h4>
+                    <p id="statTransactions">0</p>
+                    <span class="stat-trend neutral">This month</span>
+                </div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-info">
+                    <h4>Top Category</h4>
+                    <p id="statTopCategory">-</p>
+                    <span class="stat-trend neutral" id="statTopAmount">₹0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions Section -->
+        <div class="recent-transactions-card">
+            <div class="card-header-flex">
+                <h2>Recent Transactions</h2>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterTransactions('all')">All</button>
+                    <button class="filter-tab" onclick="filterTransactions('week')">This Week</button>
+                    <button class="filter-tab" onclick="filterTransactions('month')">This Month</button>
+                </div>
+            </div>
+            
+            <div id="transactionsList" class="transactions-list">
+                <div class="empty-transactions">
+                    <div class="empty-icon">🔭</div>
+                    <p>No transactions yet</p>
+                    <span>Start adding expenses to see them here</span>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Floating AI Button -->
+    <button class="ai-float-button" id="aiFloatBtn" title="Neo - Your AI Adviser">
+        🤖
+    </button>
+
+    <!-- AI HELPER MODAL (Expense Parsing) -->
+    <div class="ai-modal-overlay" id="aiModalOverlay">
+        <div class="ai-modal parser-mode">
+            <div class="ai-modal-header">
+                <h3><span class="ai-icon">✨</span> AI Helper</h3>
+                <button class="ai-close-btn" id="aiCloseBtn">×</button>
+            </div>
+           <div class="ai-modal-body">
+                <div class="ai-instruction" id="aiInstruction">
+                    Describe your expense naturally...
+                </div>
+                <div class="ai-status" id="aiStatus"></div>
+                <div class="ai-input-wrapper">
+                    <textarea class="ai-input" id="aiInput" placeholder="e.g., Spent 1500 on groceries at Lulu Mall yesterday"></textarea>
+                </div>
+            </div>
+            <div class="ai-modal-footer">
+                <button class="ai-btn ai-btn-cancel" id="aiCancelBtn">Cancel</button>
+                <button class="ai-btn ai-btn-parse" id="aiParseBtn">
+                    Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI ADVISER MODAL (Conversation/Chat) -->
+    <div class="ai-modal-overlay" id="aiAdviserModalOverlay">
+        <div class="ai-modal conversation-mode">
+            <div class="ai-modal-header">
+                <h3><span class="ai-icon">🤖</span> Neo - Your Finance Adviser</h3>
+                <button class="ai-close-btn" id="aiAdviserCloseBtn">×</button>
+            </div>
+           <div class="ai-modal-body">
+                <div class="ai-status" id="aiAdviserStatus"></div>
+                <div class="ai-input-wrapper">
+                    <textarea class="ai-input" id="aiAdviserInput" placeholder="Ask me anything about your finances..."></textarea>
+                </div>
+            </div>
+            <div class="ai-modal-footer">
+                <button class="ai-btn ai-btn-cancel" id="aiAdviserCancelBtn">Cancel</button>
+                <button class="ai-btn ai-btn-parse" id="aiAdviserSendBtn">
+                    Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Update Modal -->
+    <div class="modal-overlay" id="budgetModalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Update Monthly Budget</h3>
+            </div>
+            <div class="modal-body">
+                <p>Current Budget: ₹<span id="currentBudgetDisplay">20,000</span></p>
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="newBudget">New Budget (₹) *</label>
+                    <input 
+                        type="number" 
+                        id="newBudget" 
+                        placeholder="Enter new budget amount"
+                        min="1000"
+                        step="100">
+                </div>
+                <span class="error-message" id="budgetUpdateError">Budget must be at least ₹1,000</span>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="budgetModalCancel">Cancel</button>
+                <button class="btn" id="budgetModalConfirm">Update Budget</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Confirm Action</h3>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Are you sure?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+                <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="script.js"></script>
+    <script src="ai-handler.js"></script>
+</body>
+</html>
